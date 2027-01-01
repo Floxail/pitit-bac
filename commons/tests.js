@@ -191,8 +191,31 @@ describe("Answers comparison", () => {
   it("should say different for different strings", () => {
     compare_answers("ESA", "Roscosmos").should.be.false();
   });
-  it("should say different for almost equal strings with different accents", () => {
-    compare_answers("Tue", "Tué").should.be.false();
-    compare_answers("Thé à la tablée", "The a la tablee").should.be.false();
+  it("should say equal regardless of accents, hyphens and punctuation", () => {
+    compare_answers("Tue", "Tué").should.be.true();
+    compare_answers("Thé à la tablée", "The a la tablee").should.be.true();
+    compare_answers("Saint-Étienne", "saint etienne").should.be.true();
+    compare_answers("L'Haÿ-les-Roses", "lhay les roses").should.be.true();
+    compare_answers("Œuf", "oeuf").should.be.true();
+  });
+  it("should tolerate one typo from 6 characters, two from 10", () => {
+    compare_answers("Chrysantème", "Chrysanthème").should.be.true();
+    compare_answers("Venezuela", "Venezuella").should.be.true();
+    compare_answers("Espagne", "Espagme").should.be.true();         // 7 chars, 1 typo
+    compare_answers("Madagascar", "Madagaskarr").should.be.true();  // 10 chars, 2 typos
+    compare_answers("Espagne", "Esxagme").should.be.false();        // 7 chars, 2 typos
+  });
+  it("should require an exact match under 6 characters", () => {
+    compare_answers("Lima", "Lina").should.be.false();
+    compare_answers("Rome", "Rose").should.be.false();
+    compare_answers("Paris", "Parsi").should.be.false();            // 5 chars
+  });
+  it("should never match empty answers", () => {
+    compare_answers("!!!", "???").should.be.false();
+    compare_answers(null, "Paris").should.be.false();
+    compare_answers("", "").should.be.false();
+  });
+  it("should say different for different lengths", () => {
+    compare_answers("Paris", "Parisienne").should.be.false();
   });
 });

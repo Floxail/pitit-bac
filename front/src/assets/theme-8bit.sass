@@ -180,6 +180,11 @@
   .b-slider-tick
     border-radius: 0
 
+  // Clear the (square, bordered) thumb: Buefy puts the labels right under
+  // the track, where the thumb covers them.
+  .b-slider-tick-label
+    top: calc(.25rem + 10px)
+
 // Tooltips.
 .b-tooltip:after
   border-radius: 0 !important

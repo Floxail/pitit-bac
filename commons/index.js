@@ -29,10 +29,44 @@ exports.is_answer_accepted = function(votes) {
   return (bools_votes.filter(vote => vote).length / bools_votes.length) > .5;
 }
 
+/**
+ * Lowercase, no accents, letters and digits only ("Saint-Étienne" → "saintetienne").
+ * slugify keeps existing hyphens even with an empty replacement, hence the replace.
+ */
 function normalize_answer(answer) {
-  return answer ? answer.toLowerCase().trim().replace(/\s+/, ' ') : null;
+  return answer ? slugify(answer, {lower: true, strict: true}).replace(/-/g, "") : "";
 }
 
+function levenshtein(a, b) {
+  let previous = Array.from({length: b.length + 1}, (_, j) => j);
+
+  for (let i = 1; i <= a.length; i++) {
+    let current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+      );
+    }
+    previous = current;
+  }
+
+  return previous[b.length];
+}
+
+/**
+ * Two answers are the same (duplicate) if they only differ by case, accents,
+ * spaces or punctuation, or by a typo: one from 6 characters, two from 10.
+ * Shorter answers must match exactly ("Lima" ≠ "Lina").
+ */
 exports.compare_answers = function(answer1, answer2) {
-  return normalize_answer(answer1) === normalize_answer(answer2);
+  let a = normalize_answer(answer1);
+  let b = normalize_answer(answer2);
+  if (!a || !b) return false;
+
+  let shortest = Math.min(a.length, b.length);
+  let tolerance = shortest >= 10 ? 2 : shortest >= 6 ? 1 : 0;
+
+  return levenshtein(a, b) <= tolerance;
 }

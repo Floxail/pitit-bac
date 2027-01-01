@@ -347,6 +347,11 @@ export default class GameServer {
                 game.receive_vote_ready(user_uuid);
                 break;
 
+            case "force-vote-end":
+                if (!game) return;
+                game.force_vote_end(user_uuid);
+                break;
+
             case "restart":
                 if (!game) return;
                 game.restart(user_uuid);

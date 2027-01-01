@@ -12,6 +12,10 @@ export class Game {
     // this limit the game would stay stuck on "collecting answers".
     this.FINAL_ANSWERS_TIMEOUT = 10;
 
+    // Seconds the game master keeps its role after disconnecting, so a page
+    // refresh does not hand the game over to someone else.
+    this.MASTER_RECONNECTION_GRACE = 40;
+
     this.slug = slug;
     this.server = server;
 
@@ -299,8 +303,16 @@ export class Game {
       this.start_deletion_process();
     }
 
+    // The master may only be refreshing the page: keep the role for a while,
+    // and only hand it over if it did not come back.
     if (this.master_player_uuid === uuid) {
-      this.elect_random_master();
+      clearTimeout(this.master_reelection_timeout);
+      this.master_reelection_timeout = setTimeout(() => {
+        let master = this.players[this.master_player_uuid];
+        if (this.master_player_uuid === uuid && !(master && master.online)) {
+          this.elect_random_master();
+        }
+      }, this.MASTER_RECONNECTION_GRACE * 1000);
     }
   }
 
@@ -826,12 +838,30 @@ export class Game {
 
   check_for_vote_end() {
     if (Game.first_included_into_second(this.current_round_votes_ready, this.online_players_uuids())) {
-      if (this.current_round === this.configuration.turns) {
-        this.end_game();
-      }
-      else {
-        this.next_round();
-      }
+      this.finish_vote();
+    }
+  }
+
+  /**
+   * The game master ends the vote without waiting for everyone to be
+   * ready (e.g. a player left their phone in the background).
+   */
+  force_vote_end(uuid) {
+    if (this.state !== "ROUND_VOTES") return;
+    if (uuid !== this.master_player_uuid) return;
+
+    this.log(`Vote for round #${this.current_round} forced to end by the game master.`);
+    this.finish_vote();
+  }
+
+  finish_vote() {
+    if (this.state !== "ROUND_VOTES") return;
+
+    if (this.current_round === this.configuration.turns) {
+      this.end_game();
+    }
+    else {
+      this.next_round();
     }
   }
 

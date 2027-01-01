@@ -31,6 +31,15 @@
               <span v-else v-t="'I finished!'" />
             </b-button>
           </div>
+          <div class="field" v-if="master">
+            <b-button
+              type="is-danger is-light"
+              expanded
+              @click="force_vote_end"
+            >
+              {{ $t("End the vote for everyone") }}
+            </b-button>
+          </div>
         </div>
       </div>
     </b-notification>
@@ -101,6 +110,27 @@
                   }}
                 </p>
                 <ul class="answer-meta">
+                  <li
+                    class="is-duplicate"
+                    v-if="
+                      answer.answer.valid &&
+                        answer_accepted(category, answer.uuid) &&
+                        is_duplicate(category, answer.uuid)
+                    "
+                  >
+                    <b-tooltip
+                      :label="
+                        $t(
+                          'Another player gave the same or a very similar answer: it scores as a duplicate.'
+                        )
+                      "
+                      position="is-bottom"
+                      type="is-light"
+                      multilined
+                    >
+                      {{ $t("Duplicate") }}
+                    </b-tooltip>
+                  </li>
                   <li
                     class="is-pseudonym"
                     v-if="answer.author.uuid === own_uuid"
@@ -238,7 +268,7 @@
 </template>
 
 <script>
-import { is_answer_accepted } from "ptitbac-commons";
+import { is_answer_accepted, compare_answers } from "ptitbac-commons";
 import { mapState } from "vuex";
 
 export default {
@@ -316,6 +346,19 @@ export default {
       return is_answer_accepted(this.votes[category][uuid].votes);
     },
 
+    // Same rule as the server's scoring (Game.end_game).
+    is_duplicate(category, uuid) {
+      let answer = this.votes[category][uuid].answer;
+      return (
+        !!answer &&
+        Object.keys(this.votes[category]).some(
+          other =>
+            other !== uuid &&
+            compare_answers(answer, this.votes[category][other].answer)
+        )
+      );
+    },
+
     is_revealed(category, uuid) {
       return !!this.revealed_authors[category + "/" + uuid];
     },
@@ -345,6 +388,18 @@ export default {
     vote_ready() {
       this.$store.dispatch("vote_ready");
       this.ready = true;
+    },
+
+    force_vote_end() {
+      this.$buefy.dialog.confirm({
+        message: this.$t(
+          "End the vote now, without waiting for the players who haven't finished?"
+        ),
+        confirmText: this.$t("End the vote"),
+        cancelText: this.$t("Cancel"),
+        type: "is-danger",
+        onConfirm: () => this.$store.dispatch("force_vote_end")
+      });
     },
 
     search_url(search_engine, category, text) {
@@ -441,6 +496,10 @@ export default {
       ul.answer-meta
         font-size: .9em
         padding-left: .1em
+
+        li.is-duplicate
+          font-weight: 700
+          color: var(--pb-accent)
 
         li
           display: inline-block

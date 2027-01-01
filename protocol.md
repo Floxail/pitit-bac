@@ -167,6 +167,14 @@ Indicates that the client votes are done and that we can go to the next round. W
 {}
 ```
 
+## `force-vote-end`
+
+Game master only. Ends the vote immediately, without waiting for every client to be ready: starts the next round, or ends the game after the last one.
+
+```json
+{}
+```
+
 ## `restart`
 
 During the end screen, the client asks to restart the game.

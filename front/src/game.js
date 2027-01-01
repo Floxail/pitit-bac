@@ -80,6 +80,10 @@ export default class GameClient extends MorelClient {
     return this.send_message("vote-ready", {});
   }
 
+  force_vote_end() {
+    return this.send_message("force-vote-end", {});
+  }
+
   restart_game() {
     return this.send_message("restart", {});
   }

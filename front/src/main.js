@@ -317,6 +317,10 @@ const store = new Vuex.Store({
       client.send_vote_ready();
     },
 
+    force_vote_end() {
+      client.force_vote_end();
+    },
+
     end_game(context, scores) {
       context.commit("set_scores", scores.scores);
       context.commit("morel/set_phase", "END");

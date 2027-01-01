@@ -249,8 +249,16 @@ export default {
     start_countdown() {
       if (this.interval_id) return;
 
+      // Count down to a fixed end time rather than decrementing: background
+      // tabs throttle or freeze timers, which made the displayed time drift
+      // from the server's (the server alone ends the round).
+      const ends_at = Date.now() + this.time_left * 1000;
+
       this.interval_id = setInterval(() => {
-        this.$store.commit("update_time_left", this.time_left - 1);
+        this.$store.commit(
+          "update_time_left",
+          Math.max(Math.ceil((ends_at - Date.now()) / 1000), 0)
+        );
         if (this.time_left == 0) {
           clearInterval(this.interval_id);
           this.interval_id = null;
