@@ -33,11 +33,11 @@
           </div>
           <div class="field" v-if="master">
             <b-button
-              type="is-danger is-light"
+              type="is-danger is-medium"
               expanded
               @click="force_vote_end"
             >
-              {{ $t("End the vote for everyone") }}
+              {{ $t("End the vote") }}
             </b-button>
           </div>
         </div>
