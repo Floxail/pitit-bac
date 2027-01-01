@@ -185,6 +185,11 @@
   .b-slider-tick-label
     top: calc(.25rem + 10px)
 
+  // Buefy's size variants set the label position with a more specific
+  // selector; the game uses is-medium (1.25rem thumb).
+  &.is-medium .b-slider-tick-label
+    top: calc(.3125rem + 12px)
+
 // Tooltips.
 .b-tooltip:after
   border-radius: 0 !important
