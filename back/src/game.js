@@ -6,6 +6,12 @@ export class Game {
     // The duration of the countdowns before a round.
     this.ROUND_COUNTDOWN = 3;
 
+    // Max seconds to wait for every client's final answers after a round
+    // ends. A backgrounded phone keeps its websocket open (the browser
+    // answers pings) while its JS is frozen, so it never replies: without
+    // this limit the game would stay stuck on "collecting answers".
+    this.FINAL_ANSWERS_TIMEOUT = 10;
+
     this.slug = slug;
     this.server = server;
 
@@ -193,8 +199,9 @@ export class Game {
     // Is this a reconnection?
     let player = this.players[uuid];
 
-    // Existing player
-    if (player && !player.online) {
+    // Existing player — possibly still marked online if its previous socket
+    // has not been closed yet (page refresh): the new connection replaces it.
+    if (player) {
       player.online = true;
       player.connection = connection;
       player.pseudonym = pseudonym; // It may change.
@@ -740,10 +747,20 @@ export class Game {
     // some point.
     if (this.online_players().length === 0) {
       this.start_vote();
+      return;
     }
+
+    this.current_timeout = setTimeout(() => {
+      let missing = this.online_players_uuids().filter(uuid => !this.current_round_answers_final_received.includes(uuid));
+      this.log(`Final answers still missing from ${missing.join(", ")} after ${this.FINAL_ANSWERS_TIMEOUT}s; starting vote anyway.`);
+      this.start_vote();
+    }, this.FINAL_ANSWERS_TIMEOUT * 1000);
   }
 
   start_vote() {
+    if (this.state !== "ROUND_ANSWERS_FINAL") return;
+    this.clear_round_timeout();
+
     this.log(`Starting vote for round #${this.current_round}.`);
 
     // We assemble the votes by category, then send them to the clients.

@@ -211,6 +211,8 @@ html.overflow, html.overflow body
 #app
   font-family: "MS W98 UI", Tahoma, Geneva, Verdana, sans-serif
   -webkit-font-smoothing: none
+  // User-provided text (categories, answers, names) may be one unbroken word.
+  overflow-wrap: anywhere
 
   display: flex
   flex-direction: column

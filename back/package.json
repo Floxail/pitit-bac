@@ -12,7 +12,7 @@
   },
   "devDependencies": {},
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node test/final-answers.test.js && node test/reconnect.test.js",
     "back": "node index.js",
     "prod": "NODE_ENV=production node index.js"
   },

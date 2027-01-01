@@ -404,6 +404,22 @@ store.commit("morel/update_configuration", {
 const url_slug = window.location.pathname.slice(1).split("/")[0];
 if (url_slug) {
   store.dispatch("morel/set_slug", url_slug);
+
+  // After a page refresh, this tab still holds its credentials
+  // (sessionStorage) and the pseudonym (localStorage): rejoin directly
+  // instead of asking for the pseudonym again.
+  let pseudonym = null;
+  let has_credentials = false;
+  try {
+    pseudonym = localStorage.getItem("morel-pseudonym");
+    has_credentials = !!sessionStorage.getItem("morel-credentials");
+  } catch (e) {
+    // Storage unavailable (private mode…): fall back to the pseudonym screen.
+  }
+
+  if (pseudonym && has_credentials) {
+    store.dispatch("morel/set_pseudonym_and_connect", pseudonym);
+  }
 }
 
 new Vue({

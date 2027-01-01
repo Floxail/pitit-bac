@@ -167,6 +167,11 @@ export default class GameServer {
             connection.on('close', (reasonCode, description) => {
                 // We log it out from the game, if any.
                 let uuid = this.get_uuid_for_connection(connection);
+
+                // Superseded by a newer connection (reconnection after a
+                // refresh): the player is still there, don't log it out.
+                if (!uuid) return;
+
                 let game = this.uuid_to_game[uuid];
 
                 if (game) {
@@ -237,9 +242,11 @@ export default class GameServer {
                         }
                     }
 
-                    if (!this.clients[uuid]) {
-                      this.clients[uuid] = connection;
-                    }
+                    // The latest authenticated connection wins. After a page
+                    // refresh, the old socket may only be closed much later
+                    // (no close frame, detected by keepalive); it must not stay
+                    // associated with this UUID.
+                    this.clients[uuid] = connection;
 
                     (uuid_promise || Promise.resolve()).then(() => {
                         if (this.clients_logged_out_at[uuid]) {

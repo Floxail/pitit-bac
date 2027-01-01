@@ -109,6 +109,19 @@
   border: 2px solid var(--pb-border)
   font-weight: 700
 
+  // Long categories (proposals) must wrap inside their container instead of
+  // overflowing it: Bulma tags are nowrap with a fixed 2em height.
+  // :not(body) matches Bulma's own selector specificity.
+  &:not(body)
+    max-width: 100%
+    height: auto
+    min-height: 2em
+    white-space: normal
+    overflow-wrap: anywhere
+
+  > span
+    min-width: 0
+
   .delete
     border-radius: 0
     background-color: transparent
@@ -116,6 +129,11 @@
 
     &:before, &:after
       background-color: currentColor
+
+// Buefy pins taginput tags to height: 1.7em with a more specific selector.
+.taginput .taginput-container > .tag
+  height: auto
+  min-height: 1.7em
 
 .dropdown-content
   border-radius: 0
