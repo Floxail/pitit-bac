@@ -83,6 +83,11 @@
   font-weight: 700
   box-shadow: 3px 3px 0 var(--pb-shadow)
   transition: none
+  // Long labels wrap inside the button instead of overflowing it.
+  white-space: normal
+  height: auto
+  min-height: 2.5em
+  max-width: 100%
 
   &:hover:not([disabled])
     box-shadow: 3px 3px 0 var(--pb-shadow)
