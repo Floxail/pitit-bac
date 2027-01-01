@@ -208,11 +208,14 @@ html, body
 html.overflow, html.overflow body
   overflow-y: unset
 
+// User-provided text (categories) may be one unbroken word. Scoped to the
+// places showing it: a global rule breaks narrow labels (slider ticks).
+#app .label, #app .title, #app .proposal-info
+  overflow-wrap: anywhere
+
 #app
   font-family: "MS W98 UI", Tahoma, Geneva, Verdana, sans-serif
   -webkit-font-smoothing: none
-  // User-provided text (categories, answers, names) may be one unbroken word.
-  overflow-wrap: anywhere
 
   display: flex
   flex-direction: column
