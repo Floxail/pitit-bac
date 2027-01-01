@@ -57,8 +57,9 @@ function levenshtein(a, b) {
 
 /**
  * Two answers are the same (duplicate) if they only differ by case, accents,
- * spaces or punctuation, or by a typo: one from 6 characters, two from 10.
- * Shorter answers must match exactly ("Lima" ≠ "Lina").
+ * spaces or punctuation, or by a typo: one from 7 characters, two from 10
+ * (length of the shorter normalized answer). Shorter answers must match
+ * exactly ("Canard" ≠ "Canari").
  */
 exports.compare_answers = function(answer1, answer2) {
   let a = normalize_answer(answer1);
@@ -66,7 +67,7 @@ exports.compare_answers = function(answer1, answer2) {
   if (!a || !b) return false;
 
   let shortest = Math.min(a.length, b.length);
-  let tolerance = shortest >= 10 ? 2 : shortest >= 6 ? 1 : 0;
+  let tolerance = shortest >= 10 ? 2 : shortest >= 7 ? 1 : 0;
 
   return levenshtein(a, b) <= tolerance;
 }

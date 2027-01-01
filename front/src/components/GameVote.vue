@@ -346,7 +346,8 @@ export default {
       return is_answer_accepted(this.votes[category][uuid].votes);
     },
 
-    // Same rule as the server's scoring (Game.end_game).
+    // Same rule as the server's scoring (Game.end_game): only compared with
+    // other valid and accepted answers.
     is_duplicate(category, uuid) {
       let answer = this.votes[category][uuid].answer;
       return (
@@ -354,6 +355,8 @@ export default {
         Object.keys(this.votes[category]).some(
           other =>
             other !== uuid &&
+            this.votes[category][other].valid &&
+            this.answer_accepted(category, other) &&
             compare_answers(answer, this.votes[category][other].answer)
         )
       );

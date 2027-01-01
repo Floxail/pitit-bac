@@ -198,12 +198,16 @@ describe("Answers comparison", () => {
     compare_answers("L'Haÿ-les-Roses", "lhay les roses").should.be.true();
     compare_answers("Œuf", "oeuf").should.be.true();
   });
-  it("should tolerate one typo from 6 characters, two from 10", () => {
+  it("should tolerate one typo from 7 characters, two from 10", () => {
     compare_answers("Chrysantème", "Chrysanthème").should.be.true();
     compare_answers("Venezuela", "Venezuella").should.be.true();
     compare_answers("Espagne", "Espagme").should.be.true();         // 7 chars, 1 typo
     compare_answers("Madagascar", "Madagaskarr").should.be.true();  // 10 chars, 2 typos
     compare_answers("Espagne", "Esxagme").should.be.false();        // 7 chars, 2 typos
+  });
+  it("should require an exact match under 7 characters", () => {
+    compare_answers("Canard", "Canari").should.be.false();
+    compare_answers("Mouton", "Mouron").should.be.false();
   });
   it("should require an exact match under 6 characters", () => {
     compare_answers("Lima", "Lina").should.be.false();

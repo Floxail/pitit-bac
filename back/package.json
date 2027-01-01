@@ -12,7 +12,7 @@
   },
   "devDependencies": {},
   "scripts": {
-    "test": "node test/final-answers.test.js && node test/reconnect.test.js && node test/force-vote-end.test.js && node test/master-refresh.test.js",
+    "test": "node test/final-answers.test.js && node test/reconnect.test.js && node test/force-vote-end.test.js && node test/master-refresh.test.js && node test/duplicates-scoring.test.js",
     "back": "node index.js",
     "prod": "NODE_ENV=production node index.js"
   },

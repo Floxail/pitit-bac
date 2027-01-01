@@ -903,8 +903,10 @@ export class Game {
             // Don't compare with ourself.
             if (other_answer_author_uuid === uuid) return;
 
-            let other_answer = votes[other_answer_author_uuid].answer;
-            if (other_answer && compare_answers(player_votes.answer, other_answer)) {
+            // Only valid, accepted answers count: a refused or invalid
+            // copy must not cost a valid answer any points.
+            let other = votes[other_answer_author_uuid];
+            if (other.valid && is_answer_accepted(other.votes) && compare_answers(player_votes.answer, other.answer)) {
               unique = false;
             }
           });
